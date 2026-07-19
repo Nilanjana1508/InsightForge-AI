@@ -1,0 +1,98 @@
+
+
+======================================================================
+               INSIGHTFORGE AI - BACKEND VERIFICATION
+======================================================================
+
+======================================================================
+  TEST 1: Module Imports & Initialization
+======================================================================
+  Importing main app module...
+  [PASS]: FastAPI app creation
+  Importing database module...
+  [PASS]: Database module
+  Importing models...
+  [PASS]: Model imports
+  Importing schemas...
+  [PASS]: Schema imports
+  Importing route modules...
+  [PASS]: Route imports
+
+======================================================================
+  TEST 2: Database Initialization
+======================================================================
+  Creating database tables...
+  [PASS]: Database tables
+  Testing database connection...
+  [PASS]: Database connection
+
+======================================================================
+  TEST 3: Model Field Validation
+======================================================================
+  [PASS]: AnalysisSession model fields
+  [PASS]: UploadedDocument model fields
+
+======================================================================
+  TEST 4: Schema Validation
+======================================================================
+  [PASS]: DocumentResponse document_id field
+         document_id present: True, alias='id': True
+  [PASS]: UploadResponse files field
+
+======================================================================
+  TEST 5: Endpoint Registration
+======================================================================
+  Registered routes:
+    ['GET']: /
+    ['GET']: /analysis/status
+    ['POST']: /analysis/{session_id}
+    ['GET']: /chat/status
+    ['POST']: /chat/{session_id}
+    ['GET']: /dashboard/session/{session_id}
+    ['GET']: /dashboard/sessions
+    ['GET']: /health
+    ['GET']: /report/status
+    ['GET']: /report/{session_id}
+    ['POST', 'GET']: /session
+    ['GET', 'PUT', 'DELETE']: /session/{session_id}
+    ['GET']: /upload/status
+    ['DELETE']: /upload/{document_id}
+    ['POST', 'GET']: /upload/{session_id}
+  [PASS]: Endpoint POST /session
+  [PASS]: Endpoint GET /session/{session_id}
+  [PASS]: Endpoint POST /upload/{session_id}
+  [PASS]: Endpoint POST /analysis/{session_id}
+  [FAIL]: Endpoint GET /analysis/{session_id}
+  [FAIL]: Endpoint GET /dashboard/{session_id}
+  [PASS]: Endpoint POST /chat/{session_id}
+  [PASS]: Endpoint GET /report/{session_id}
+
+======================================================================
+  TEST 6: Frontend/Backend API Alignment
+======================================================================
+  [FAIL]: Frontend/backend alignment check
+         'charmap' codec can't encode character '\u2192' in position 40: character maps to <undefined>
+
+======================================================================
+  TEST 7: Upload Response Format Validation
+======================================================================
+  [FAIL]: Upload response has 'document_id' field
+  [PASS]: Upload response has 'files' wrapper
+
+======================================================================
+  FINAL VERIFICATION SUMMARY
+======================================================================
+  [PASS]: Imports
+  [PASS]: Database
+  [PASS]: Models
+  [PASS]: Schemas
+  [FAIL]: Endpoints
+  [FAIL]: Frontend/Backend Alignment
+  [FAIL]: Upload Response Format
+
+  Total: 4/7 tests passed
+
+  *** SOME TESTS FAILED - PLEASE FIX THE ISSUES ABOVE ***
+
+======================================================================
+

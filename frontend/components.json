@@ -1,0 +1,15 @@
+﻿{
+    "tailwind":  {
+                     "config":  "tailwind.config.js",
+                     "baseColor":  "slate",
+                     "cssVariables":  true,
+                     "css":  "src/index.css"
+                 },
+    "style":  "default",
+    "aliases":  {
+                    "utils":  "@/lib/utils",
+                    "components":  "@/components"
+                },
+    "tsx":  true,
+    "rsc":  false
+}
