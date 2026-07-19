@@ -13,8 +13,6 @@ from app.database import get_db
 from app.models.session import AnalysisSession
 from app.services.prompt_builder import PromptBuilder
 from app.services.gemini_client import GeminiClient, GeminiAPIError, GeminiConfigurationError
-from app.services.response_cache import cache_chat_response, get_cached_chat_response
-
 
 router = APIRouter()
 
@@ -93,36 +91,18 @@ async def chat_with_analysis(
         )
 
     # Step 4: Generate chat prompt with context
-
     chat_prompt = PromptBuilder.build_chat_prompt(request.question, analysis)
 
-    # Step 5: Send to Gemini with cache fallback
-    answer = None
+    # Step 5: Send to Gemini
     try:
         gemini_client = GeminiClient.get_instance()
         answer = gemini_client.generate(chat_prompt)
-        # Cache the successful response for future use
-        cache_chat_response(session_id, request.question, answer)
     except GeminiConfigurationError as e:
-        # Try to get from cache as fallback
-        cached_answer = get_cached_chat_response(session_id, request.question)
-        if cached_answer:
-            answer = cached_answer
-            # Return cached response with note
-            return ChatResponse(answer=f"[Cached Response] {answer}")
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Chat service configuration error: {str(e)}"
-            )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Chat service configuration error: {str(e)}"
+        )
     except GeminiAPIError as e:
-        # Try to get from cache as fallback
-        cached_answer = get_cached_chat_response(session_id, request.question)
-        if cached_answer:
-            answer = cached_answer
-            # Return cached response with note
-            return ChatResponse(answer=f"[Cached Response] {answer}")
-        
         # Check if it's a service unavailable error
         error_msg = str(e).lower()
         if "unavailable" in error_msg or "503" in error_msg:
@@ -139,11 +119,8 @@ async def chat_with_analysis(
     # Step 6: Return answer
     return ChatResponse(answer=answer)
 
-    # Step 6: Return answer
-    return ChatResponse(answer=answer)
-
 
 @router.get("/status")
-async def chat_status():
+async def status():
     """Get chat service status."""
     return {"status": "working"}

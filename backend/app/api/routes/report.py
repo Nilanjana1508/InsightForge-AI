@@ -13,8 +13,6 @@ from app.database import get_db
 from app.models.session import AnalysisSession
 from app.services.prompt_builder import PromptBuilder
 from app.services.gemini_client import GeminiClient, GeminiAPIError, GeminiConfigurationError
-from app.services.response_cache import cache_report_response, get_cached_report_response
-
 
 router = APIRouter()
 
@@ -87,33 +85,16 @@ async def generate_report(
     # Step 4: Generate report prompt
     report_prompt = PromptBuilder.build_report_prompt(analysis)
 
-    # Step 5: Send to Gemini with cache fallback
-    report = None
+    # Step 5: Send to Gemini
     try:
         gemini_client = GeminiClient.get_instance()
         report = gemini_client.generate(report_prompt)
-        # Cache the successful response for future use
-        cache_report_response(session_id, report)
     except GeminiConfigurationError as e:
-        # Try to get from cache as fallback
-        cached_report = get_cached_report_response(session_id)
-        if cached_report:
-            report = cached_report
-            # Return cached response with note
-            return ReportResponse(report=f"[Cached Report]\n\n{report}")
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Report generation service configuration error: {str(e)}"
-            )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Report generation service configuration error: {str(e)}"
+        )
     except GeminiAPIError as e:
-        # Try to get from cache as fallback
-        cached_report = get_cached_report_response(session_id)
-        if cached_report:
-            report = cached_report
-            # Return cached response with note
-            return ReportResponse(report=f"[Cached Report]\n\n{report}")
-        
         # Check if it's a service unavailable error
         error_msg = str(e).lower()
         if "unavailable" in error_msg or "503" in error_msg:
@@ -131,8 +112,7 @@ async def generate_report(
     return ReportResponse(report=report)
 
 
-
 @router.get("/status")
-async def report_status():
+async def status():
     """Get report service status."""
     return {"status": "working"}
