@@ -202,24 +202,6 @@ FastAPI Backend
 
 ---
 
-## Screenshots
-
-Add screenshots here after deployment.
-
-Example:
-
-```
-screenshots/
-    login.png
-    dashboard.png
-    upload.png
-    insights.png
-    report.png
-    chat.png
-```
-
----
-
 ## Future Improvements
 
 - Retrieval-Augmented Generation (RAG)
